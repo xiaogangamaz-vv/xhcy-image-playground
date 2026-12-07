@@ -22,6 +22,9 @@ const env = {
   VITE_SYNC_PUBLIC_IMAGE_CATALOG: 'true',
   VITE_DISABLE_RELEASE_CHECK: 'true',
   VITE_DISABLE_STARTUP_CLOUD_SYNC: 'true',
+  // 网页版不提供上游客户端下载，顶栏标题也不链到上游仓库
+  VITE_DISABLE_CLIENT_DOWNLOAD: 'true',
+  VITE_DISABLE_UPSTREAM_TITLE_LINK: 'true',
   VITE_BUILTIN_FONT_SOURCE: 'local',
 }
 

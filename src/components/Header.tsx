@@ -10,6 +10,7 @@ import { RELEASES_PAGE_URL, shouldShowUpdate } from '../lib/releaseUpdates'
 import { hasSyncContentSelected, validateSyncConnectionConfig } from '../lib/syncConfig'
 import { useSyncStatus } from '../lib/syncStateStorage'
 import { dismissAllTooltips } from '../lib/tooltipDismiss'
+import { isClientDownloadDisabled, isUpstreamTitleLinkDisabled } from '../lib/xhcyWebBuild'
 import ViewportTooltip from './ViewportTooltip'
 import { TooltipButton } from './TooltipButton'
 import HelpModal from './HelpModal'
@@ -25,6 +26,20 @@ type BeforeInstallPromptEvent = Event & {
 // 客户端目前只有 Windows 版，只向网页版的 Windows 用户显示下载入口
 const SHOW_CLIENT_DOWNLOAD = !isTauri
   && detectOs(navigator.userAgent, (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform, navigator.maxTouchPoints) === 'windows'
+
+function AppTitle({ className }: { className: string }) {
+  if (isUpstreamTitleLinkDisabled()) return <span className={className}>星火生图</span>
+  return (
+    <a
+      href="https://github.com/CookSleep/gpt_image_playground"
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`${className} transition-colors hover:text-fg-secondary`}
+    >
+      星火生图
+    </a>
+  )
+}
 
 function isInstalledPwa() {
   const nav = window.navigator as Navigator & { standalone?: boolean }
@@ -120,6 +135,7 @@ export default function Header() {
   const clientTooltip = useTooltip()
 
   const canDirectSync = !validateSyncConnectionConfig(syncConfig) && hasSyncContentSelected(syncConfig, isPresetConfigOnlyEnabled())
+  const showClientDownload = SHOW_CLIENT_DOWNLOAD && !isClientDownloadDisabled()
 
   const handleQuickSyncClick = () => {
     dismissAllTooltips()
@@ -195,24 +211,10 @@ export default function Header() {
               {showFavoriteCollectionTitle ? (
                 <>
                   <span className="min-w-0 truncate text-[17px] font-bold tracking-tight text-fg sm:hidden">{favoriteCollectionTitle}</span>
-                  <a
-                    href="https://github.com/CookSleep/gpt_image_playground"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hidden text-lg font-bold tracking-tight text-fg transition-colors hover:text-fg-secondary sm:inline"
-                  >
-                    星火生图
-                  </a>
+                  <AppTitle className="hidden text-lg font-bold tracking-tight text-fg sm:inline" />
                 </>
               ) : (
-                <a
-                  href="https://github.com/CookSleep/gpt_image_playground"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[17px] sm:text-lg font-bold tracking-tight text-fg hover:text-fg-secondary transition-colors"
-                >
-                  星火生图
-                </a>
+                <AppTitle className="text-[17px] sm:text-lg font-bold tracking-tight text-fg" />
               )}
               {/* 透明伪元素把点击区域扩大到 32px 以上，外观不变 */}
               {hasUpdate && latestRelease && (
@@ -306,7 +308,7 @@ export default function Header() {
               </TooltipButton>
             )}
             {/* 窄屏时按钮区空间不足，同样不显示 */}
-            {SHOW_CLIENT_DOWNLOAD && (
+            {showClientDownload && (
               <div
                 className="relative hidden sm:block"
                 {...clientTooltip.handlers}

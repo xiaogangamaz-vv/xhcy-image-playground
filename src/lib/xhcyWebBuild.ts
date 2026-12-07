@@ -27,3 +27,13 @@ export function isReleaseCheckDisabled() {
 export function isStartupCloudSyncDisabled() {
   return readRuntimeEnv(import.meta.env?.VITE_DISABLE_STARTUP_CLOUD_SYNC) === 'true'
 }
+
+/** 星火网页构建不显示上游 Windows 客户端下载入口 */
+export function isClientDownloadDisabled() {
+  return readRuntimeEnv(import.meta.env?.VITE_DISABLE_CLIENT_DOWNLOAD) === 'true'
+}
+
+/** 星火网页构建的顶栏标题不链到上游仓库 */
+export function isUpstreamTitleLinkDisabled() {
+  return readRuntimeEnv(import.meta.env?.VITE_DISABLE_UPSTREAM_TITLE_LINK) === 'true'
+}
