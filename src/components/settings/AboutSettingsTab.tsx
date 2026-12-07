@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { checkForUpdates, setUpdateModalOpen, useReleaseUpdates } from '../../hooks/useReleaseUpdates'
 import { useTooltip } from '../../hooks/useTooltip'
 import { compareVersions, LICENSE_URL, MANUAL_CHECK_MIN_INTERVAL_MS } from '../../lib/releaseUpdates'
-import { isReleaseCheckDisabled } from '../../lib/xhcyWebBuild'
+import { isReleaseCheckDisabled, isUpstreamRepoLinksDisabled } from '../../lib/xhcyWebBuild'
 import { useStore } from '../../store'
 import { ChevronRightIcon, ExternalLinkIcon, GithubIcon, HeartIcon, HistoryIcon, RefreshIcon } from '../icons'
 import ViewportTooltip from '../ViewportTooltip'
@@ -85,6 +85,7 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
   }
 
   const hasUpdate = Boolean(latest && compareVersions(latest.version, __APP_VERSION__) > 0)
+  const hideRepoLinks = isUpstreamRepoLinksDisabled()
   const checkStatus = checking ? (
     <span className="shrink-0 text-xs text-fg-muted">正在检查…</span>
   ) : checkError ? (
@@ -126,44 +127,50 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
       <div className="flex items-center gap-4 rounded-2xl border border-transparent bg-fill p-4">
         <div className="min-w-0 flex-1">
           <h4 className="text-base font-bold text-fg">
-            <a
-              href="https://github.com/CookSleep/gpt_image_playground"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded outline-none underline-offset-2 hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-blue-500/40"
-            >
-              GPT Image Playground
-            </a>
+            {hideRepoLinks ? 'GPT Image Playground' : (
+              <a
+                href="https://github.com/CookSleep/gpt_image_playground"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded outline-none underline-offset-2 hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-blue-500/40"
+              >
+                GPT Image Playground
+              </a>
+            )}
           </h4>
           <p className="mt-0.5 text-sm text-fg-muted">
-            <a
-              href="https://github.com/CookSleep"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded outline-none underline-offset-2 transition-colors hover:text-fg-body hover:underline focus-visible:text-fg-body focus-visible:underline focus-visible:ring-2 focus-visible:ring-blue-500/40"
-            >
-              @CookSleep
-            </a>
+            {hideRepoLinks ? '@CookSleep' : (
+              <a
+                href="https://github.com/CookSleep"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded outline-none underline-offset-2 transition-colors hover:text-fg-body hover:underline focus-visible:text-fg-body focus-visible:underline focus-visible:ring-2 focus-visible:ring-blue-500/40"
+              >
+                @CookSleep
+              </a>
+            )}
           </p>
           <p data-selectable-text className="mt-3 text-xs leading-relaxed text-fg-muted">
             本项目的成长离不开每一位用户的使用、反馈、贡献与支持，感谢一路有你。
           </p>
         </div>
-        <span className="relative inline-flex shrink-0" {...githubTooltip.handlers}>
-          <a
-            href="https://github.com/CookSleep/gpt_image_playground"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub 仓库"
-            onClick={() => githubTooltip.dismiss()}
-            className="rounded-lg p-1 text-fg-faint outline-none transition-colors hover:text-fg-body focus-visible:text-fg-body focus-visible:ring-2 focus-visible:ring-blue-500/40"
-          >
-            <GithubIcon className="h-6 w-6" />
-          </a>
-          <ViewportTooltip visible={githubTooltip.visible} className="whitespace-nowrap">
-            GitHub 仓库
-          </ViewportTooltip>
-        </span>
+        {!hideRepoLinks && (
+          <span className="relative inline-flex shrink-0" {...githubTooltip.handlers}>
+            <a
+              href="https://github.com/CookSleep/gpt_image_playground"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub 仓库"
+              onClick={() => githubTooltip.dismiss()}
+              className="rounded-lg p-1 text-fg-faint outline-none transition-colors hover:text-fg-body focus-visible:text-fg-body focus-visible:ring-2 focus-visible:ring-blue-500/40"
+            >
+              <GithubIcon className="h-6 w-6" />
+            </a>
+            <ViewportTooltip visible={githubTooltip.visible} className="whitespace-nowrap">
+              GitHub 仓库
+            </ViewportTooltip>
+          </span>
+        )}
       </div>
 
       <AboutCard icon={<RefreshIcon className="h-4 w-4" />} title="版本与更新">
@@ -208,16 +215,18 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
       </AboutCard>
 
       <AboutCard icon={<HeartIcon className="h-4 w-4" />} title="支持与反馈">
-        <AboutRow
-          icon={(
-            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
-            </svg>
-          )}
-          title="反馈问题"
-          href="https://github.com/CookSleep/gpt_image_playground/issues"
-          right={EXTERNAL}
-        />
+        {!hideRepoLinks && (
+          <AboutRow
+            icon={(
+              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+              </svg>
+            )}
+            title="反馈问题"
+            href="https://github.com/CookSleep/gpt_image_playground/issues"
+            right={EXTERNAL}
+          />
+        )}
         <AboutRow
           icon={<HeartIcon className="h-4 w-4" />}
           title="赞助作者"
@@ -227,17 +236,19 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
       </AboutCard>
 
       <div className="divide-y divide-line overflow-hidden rounded-2xl border border-transparent bg-fill">
-        <AboutRow
-          icon={(
-            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
-            </svg>
-          )}
-          title="开源协议"
-          subtitle="本软件以 MIT 协议开源"
-          href={LICENSE_URL}
-          right={EXTERNAL}
-        />
+        {!hideRepoLinks && (
+          <AboutRow
+            icon={(
+              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
+              </svg>
+            )}
+            title="开源协议"
+            subtitle="本软件以 MIT 协议开源"
+            href={LICENSE_URL}
+            right={EXTERNAL}
+          />
+        )}
         <AboutRow
           icon={(
             <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

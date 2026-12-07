@@ -31,3 +31,25 @@ describe('星火网页构建的顶栏开关', () => {
     expect(isUpstreamTitleLinkDisabled()).toBe(false)
   })
 })
+
+describe('星火网页构建的上游仓库入口', () => {
+  it('未设置时仍显示指向上游仓库的入口', async () => {
+    vi.resetModules()
+    const { isUpstreamRepoLinksDisabled } = await import('./xhcyWebBuild')
+    expect(isUpstreamRepoLinksDisabled()).toBe(false)
+  })
+
+  it('关闭后隐藏指向上游仓库的入口', async () => {
+    vi.stubEnv('VITE_DISABLE_UPSTREAM_REPO_LINKS', ' true ')
+    vi.resetModules()
+    const { isUpstreamRepoLinksDisabled } = await import('./xhcyWebBuild')
+    expect(isUpstreamRepoLinksDisabled()).toBe(true)
+  })
+
+  it('其他取值不关闭', async () => {
+    vi.stubEnv('VITE_DISABLE_UPSTREAM_REPO_LINKS', '1')
+    vi.resetModules()
+    const { isUpstreamRepoLinksDisabled } = await import('./xhcyWebBuild')
+    expect(isUpstreamRepoLinksDisabled()).toBe(false)
+  })
+})

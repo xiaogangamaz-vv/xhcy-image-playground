@@ -25,6 +25,8 @@ const env = {
   // 网页版不提供上游客户端下载，顶栏标题也不链到上游仓库
   VITE_DISABLE_CLIENT_DOWNLOAD: 'true',
   VITE_DISABLE_UPSTREAM_TITLE_LINK: 'true',
+  // 关于、操作指南、感谢弹窗和更新弹窗也不留指向上游仓库的入口
+  VITE_DISABLE_UPSTREAM_REPO_LINKS: 'true',
   VITE_BUILTIN_FONT_SOURCE: 'local',
 }
 

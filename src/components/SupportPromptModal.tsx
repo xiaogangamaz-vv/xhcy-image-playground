@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom'
 import { useStore } from '../store'
 import { useDialogLayer } from '../hooks/useDialogLayer'
+import { isUpstreamRepoLinksDisabled } from '../lib/xhcyWebBuild'
 import { CloseIcon, HeartIcon } from './icons'
 
 export default function SupportPromptModal() {
@@ -74,18 +75,20 @@ export default function SupportPromptModal() {
             <HeartIcon filled className="h-4 w-4" />
             赞助作者
           </a>
-          <a
-            href="https://github.com/CookSleep/gpt_image_playground/issues"
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={dismissSupportPrompt}
-            className="btn-secondary flex w-full sm:w-auto flex-1 items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-[15px] font-semibold transition-all active:scale-[0.98]"
-          >
-            <svg className="h-[18px] w-[18px] opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
-            </svg>
-            反馈问题
-          </a>
+          {!isUpstreamRepoLinksDisabled() && (
+            <a
+              href="https://github.com/CookSleep/gpt_image_playground/issues"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={dismissSupportPrompt}
+              className="btn-secondary flex w-full sm:w-auto flex-1 items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-[15px] font-semibold transition-all active:scale-[0.98]"
+            >
+              <svg className="h-[18px] w-[18px] opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+              </svg>
+              反馈问题
+            </a>
+          )}
         </div>
       </div>
     </div>
