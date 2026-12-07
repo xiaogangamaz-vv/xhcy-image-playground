@@ -6,12 +6,12 @@ export const PUBLIC_IMAGE_CATALOG_PROFILE_IDS = ['xhcy-gpt-image', 'xhcy-gemini-
 export type PublicImageCatalogProfileId = typeof PUBLIC_IMAGE_CATALOG_PROFILE_IDS[number]
 
 export function isPublicImageCatalogEnabled() {
-  return readRuntimeEnv(import.meta.env.VITE_SYNC_PUBLIC_IMAGE_CATALOG) === 'true'
+  return readRuntimeEnv(import.meta.env?.VITE_SYNC_PUBLIC_IMAGE_CATALOG) === 'true'
 }
 
 export function isPublicImageCatalogProfile(id: unknown): id is PublicImageCatalogProfileId {
   if (!isPublicImageCatalogEnabled() || typeof id !== 'string') return false
-  const configured = readRuntimeEnv(import.meta.env.VITE_PUBLIC_IMAGE_CATALOG_PROFILES)
+  const configured = readRuntimeEnv(import.meta.env?.VITE_PUBLIC_IMAGE_CATALOG_PROFILES)
   const ids = configured
     ? configured.split(',').map((item) => item.trim()).filter(Boolean)
     : PUBLIC_IMAGE_CATALOG_PROFILE_IDS
@@ -20,10 +20,10 @@ export function isPublicImageCatalogProfile(id: unknown): id is PublicImageCatal
 
 /** 星火网页构建不在启动时请求 GitHub Releases */
 export function isReleaseCheckDisabled() {
-  return readRuntimeEnv(import.meta.env.VITE_DISABLE_RELEASE_CHECK) === 'true'
+  return readRuntimeEnv(import.meta.env?.VITE_DISABLE_RELEASE_CHECK) === 'true'
 }
 
 /** 星火网页构建不在启动时请求用户配置的 S3 / WebDAV */
 export function isStartupCloudSyncDisabled() {
-  return readRuntimeEnv(import.meta.env.VITE_DISABLE_STARTUP_CLOUD_SYNC) === 'true'
+  return readRuntimeEnv(import.meta.env?.VITE_DISABLE_STARTUP_CLOUD_SYNC) === 'true'
 }
