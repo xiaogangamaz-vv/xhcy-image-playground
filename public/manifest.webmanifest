@@ -1,7 +1,7 @@
 {
-  "name": "GPT Image Playground",
-  "short_name": "GPT Image",
-  "description": "GPT Image Playground 图像生成工作台",
+  "name": "星火生图",
+  "short_name": "星火生图",
+  "description": "星火生图 · ai.xhcyai.org 图像生成工作台",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

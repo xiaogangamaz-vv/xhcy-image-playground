@@ -188,7 +188,7 @@ describe('图像模型配置和参数', () => {
     const bodies = fetchMock.mock.calls.map(([, init]) => JSON.parse(String(init?.body)))
     expect(bodies[0]).toEqual(bodies[1])
     expect(bodies[2]).toEqual(bodies[3])
-    expect(bodies[1]).toMatchObject({ prompt: '猫', resolution: '2K', n: 3 })
+    expect(bodies[1]).toMatchObject(provider === 'openai' ? { prompt: '猫', size: '2K', n: 3 } : { prompt: '猫', resolution: '2K', n: 3 })
     expect(bodies[3]).toMatchObject({ prompt: '猫', quality: 'medium', n: 3 })
   })
 })
@@ -309,7 +309,7 @@ describe('OpenAI Images 模型适配', () => {
     await callImageApi({ settings: settings({ model: 'gemini-nano-banana-example', streamImages: true }), prompt: '猫', params: { ...DEFAULT_PARAMS, n: 3, quality: 'max', aspect_ratio: '3:2', resolution: '4K' }, inputImageDataUrls: [PNG] })
     expect(fetchMock).toHaveBeenCalledOnce()
     expect(fetchMock.mock.calls[0][0]).toBe('https://example.com/v1/images/generations')
-    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({ model: 'gemini-nano-banana-example', prompt: '猫', n: 3, size: '3:2', resolution: '4K', image_urls: [PNG] })
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({ model: 'gemini-nano-banana-example', prompt: '猫', n: 3, aspect_ratio: '3:2', size: '4K', image_urls: [PNG] })
   })
 
   it.each(['openai', 'xai', 'new-api'])('Grok 在 %s 入口使用 JSON 编辑及原生参数', async (provider) => {

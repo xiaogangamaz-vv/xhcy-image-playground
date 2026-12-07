@@ -201,7 +201,7 @@ export default function Header() {
                     rel="noopener noreferrer"
                     className="hidden text-lg font-bold tracking-tight text-fg transition-colors hover:text-fg-secondary sm:inline"
                   >
-                    GPT Image Playground
+                    星火生图
                   </a>
                 </>
               ) : (
@@ -211,7 +211,7 @@ export default function Header() {
                   rel="noopener noreferrer"
                   className="text-[17px] sm:text-lg font-bold tracking-tight text-fg hover:text-fg-secondary transition-colors"
                 >
-                  GPT Image Playground
+                  星火生图
                 </a>
               )}
               {/* 透明伪元素把点击区域扩大到 32px 以上，外观不变 */}

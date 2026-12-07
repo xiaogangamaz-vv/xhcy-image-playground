@@ -3,13 +3,14 @@
 @tailwind utilities;
 
 :root {
-  --background: 0 0% 100%;
+  /* 星火浅色口径：暖纸底 #F3F3F0、白卡、墨字，强调色 #0891B2 */
+  --background: 60 11% 95%;
   --foreground: 240 10% 10%;
   --muted: 240 5% 96%;
   --muted-foreground: 240 4% 46%;
   --border: 240 6% 90%;
   --input: 240 6% 90%;
-  --primary: 221 83% 53%;
+  --primary: 192 91% 36%;
   --primary-foreground: 0 0% 100%;
   --sidebar: 240 5% 96%;
   --sidebar-foreground: 240 10% 10%;
@@ -31,7 +32,7 @@
   /* 顶栏与侧栏抽屉的半透明基色（RGB 通道） */
   --chrome: 255 255 255;
   /* 输入框聚焦边框色 */
-  --focus-line: rgb(147 197 253);
+  --focus-line: rgb(103 199 220);
   /* 危险操作的悬停与浅底填充 */
   --danger-hover: rgb(239 68 68 / 0.1);
   --danger-soft: rgb(239 68 68 / 0.12);

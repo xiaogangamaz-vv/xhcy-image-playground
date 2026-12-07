@@ -1,0 +1,24 @@
+// 星火生图部署构建：把 deploy/xhcy-preset.json 内嵌为预置配置后执行生产构建。
+// 用法：node deploy/build-xhcy.mjs
+import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const preset = JSON.parse(readFileSync(resolve(root, 'deploy/xhcy-preset.json'), 'utf-8'))
+if (!Array.isArray(preset.profiles) || preset.profiles.length === 0) {
+  console.error('deploy/xhcy-preset.json 缺少 profiles')
+  process.exit(1)
+}
+
+const embedded = `embedded-config:${Buffer.from(JSON.stringify(preset), 'utf-8').toString('base64')}`
+const env = {
+  ...process.env,
+  VITE_DEFAULT_API_URL: embedded,
+  VITE_SHOW_PRESET_CONFIG_ONLY: 'true',
+  VITE_LOCK_PRESET_CONFIG_PARAMS: 'true',
+}
+
+const result = spawnSync('npm', ['run', 'build'], { cwd: root, env, stdio: 'inherit', shell: process.platform === 'win32' })
+process.exit(result.status ?? 1)

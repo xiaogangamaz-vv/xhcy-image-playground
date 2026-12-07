@@ -35,8 +35,10 @@ async function callModelImagesApi(opts: CallApiOptions, profile: ApiProfile, out
     body.output_format = params.output_format
     if (isEdit) body.image = opts.inputImageDataUrls
   } else if (family === 'gemini') {
-    body.size = params.aspect_ratio
-    body.resolution = params.resolution
+    // 按 OpenAI 形状收参的中转站（如 ai.xhcyai.org）要求比例放 aspect_ratio、分辨率档位放 size，
+    // 不接受把比例写进 size 或单发 resolution 字段；档位缺失时用应用默认档位 1K
+    if (params.aspect_ratio !== 'auto') body.aspect_ratio = params.aspect_ratio
+    body.size = params.resolution ?? '1K'
     if (isEdit) body.image_urls = opts.inputImageDataUrls
   } else {
     if (params.aspect_ratio !== 'auto') body.aspect_ratio = params.aspect_ratio
