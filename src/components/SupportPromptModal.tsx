@@ -1,7 +1,8 @@
+import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { useStore } from '../store'
 import { useDialogLayer } from '../hooks/useDialogLayer'
-import { isUpstreamRepoLinksDisabled } from '../lib/xhcyWebBuild'
+import { isSponsorAndLicensesDisabled, isUpstreamRepoLinksDisabled } from '../lib/xhcyWebBuild'
 import { CloseIcon, HeartIcon } from './icons'
 
 export default function SupportPromptModal() {
@@ -19,7 +20,14 @@ export default function SupportPromptModal() {
   const blockedByHigherPriorityModal = Boolean(
     privacyMode || confirmDialog || detailTaskId || lightboxImageId || showSettings || maskEditorImageId || sketchBoard,
   )
-  const visible = supportPromptOpen && !blockedByHigherPriorityModal
+  const showSponsor = !isSponsorAndLicensesDisabled()
+  const showFeedback = !isUpstreamRepoLinksDisabled()
+  const hasAction = showSponsor || showFeedback
+  // 两个入口都关掉时弹窗没有可点的操作，直接记为已关闭，避免空弹窗挡住公告
+  useEffect(() => {
+    if (supportPromptOpen && !hasAction) dismissSupportPrompt()
+  }, [supportPromptOpen, hasAction, dismissSupportPrompt])
+  const visible = supportPromptOpen && hasAction && !blockedByHigherPriorityModal
 
   const hasDialogRoot = typeof document !== 'undefined' && Boolean(document.getElementById('app-dialogs'))
   const layer = useDialogLayer(dismissSupportPrompt, 'app-dialogs', visible && hasDialogRoot)
@@ -61,21 +69,23 @@ export default function SupportPromptModal() {
         <p className="mb-8 px-2 text-center text-[15px] leading-relaxed text-fg-muted">
           你已经成功生成了超过 <strong className="font-semibold text-fg">50</strong> 张图片！<br />
           如果这个工具对你有所帮助，<br />
-          欢迎赞助作者，或反馈分享你的建议。
+          {showSponsor && showFeedback ? '欢迎赞助作者，或反馈分享你的建议。' : showSponsor ? '欢迎赞助作者。' : '欢迎反馈分享你的建议。'}
         </p>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-          <a
-            href="https://www.ifdian.net/a/cooksleep"
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={dismissSupportPrompt}
-            className="flex w-full sm:w-auto flex-1 items-center justify-center gap-2 rounded-2xl bg-[#946ce6] px-5 py-3.5 text-[15px] font-semibold text-white transition-all hover:bg-[#8358dc] active:scale-[0.98] dark:bg-[#946ce6] dark:hover:bg-[#a885ee]"
-          >
-            <HeartIcon filled className="h-4 w-4" />
-            赞助作者
-          </a>
-          {!isUpstreamRepoLinksDisabled() && (
+          {showSponsor && (
+            <a
+              href="https://www.ifdian.net/a/cooksleep"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={dismissSupportPrompt}
+              className="flex w-full sm:w-auto flex-1 items-center justify-center gap-2 rounded-2xl bg-[#946ce6] px-5 py-3.5 text-[15px] font-semibold text-white transition-all hover:bg-[#8358dc] active:scale-[0.98] dark:bg-[#946ce6] dark:hover:bg-[#a885ee]"
+            >
+              <HeartIcon filled className="h-4 w-4" />
+              赞助作者
+            </a>
+          )}
+          {showFeedback && (
             <a
               href="https://github.com/CookSleep/gpt_image_playground/issues"
               target="_blank"

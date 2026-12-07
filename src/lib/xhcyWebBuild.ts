@@ -42,3 +42,8 @@ export function isUpstreamTitleLinkDisabled() {
 export function isUpstreamRepoLinksDisabled() {
   return readRuntimeEnv(import.meta.env?.VITE_DISABLE_UPSTREAM_REPO_LINKS) === 'true'
 }
+
+/** 星火网页构建不显示「第三方许可」和「赞助作者」 */
+export function isSponsorAndLicensesDisabled() {
+  return readRuntimeEnv(import.meta.env?.VITE_DISABLE_SPONSOR_AND_LICENSES) === 'true'
+}

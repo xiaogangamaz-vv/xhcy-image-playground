@@ -27,6 +27,8 @@ const env = {
   VITE_DISABLE_UPSTREAM_TITLE_LINK: 'true',
   // 关于、操作指南、感谢弹窗和更新弹窗也不留指向上游仓库的入口
   VITE_DISABLE_UPSTREAM_REPO_LINKS: 'true',
+  // 不显示第三方许可，也不显示爱发电赞助入口
+  VITE_DISABLE_SPONSOR_AND_LICENSES: 'true',
   VITE_BUILTIN_FONT_SOURCE: 'local',
 }
 
