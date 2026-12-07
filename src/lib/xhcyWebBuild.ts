@@ -37,3 +37,8 @@ export function isClientDownloadDisabled() {
 export function isUpstreamTitleLinkDisabled() {
   return readRuntimeEnv(import.meta.env?.VITE_DISABLE_UPSTREAM_TITLE_LINK) === 'true'
 }
+
+/** 星火网页构建不显示指向上游仓库、Issues、协议文件或作者主页的入口 */
+export function isUpstreamRepoLinksDisabled() {
+  return readRuntimeEnv(import.meta.env?.VITE_DISABLE_UPSTREAM_REPO_LINKS) === 'true'
+}

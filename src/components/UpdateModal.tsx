@@ -7,6 +7,7 @@ import { checkForUpdates, ignoreReleaseVersion, loadOlderReleases, setUpdateModa
 import { formatUpdateProgress } from '../lib/clientUpdate'
 import { isTauri, openExternal } from '../lib/platform'
 import { compareVersions, MANUAL_CHECK_MIN_INTERVAL_MS, RELEASES_PAGE_URL, shouldShowUpdate, stripReleaseHeading } from '../lib/releaseUpdates'
+import { isUpstreamRepoLinksDisabled } from '../lib/xhcyWebBuild'
 import { useStore } from '../store'
 import MarkdownRenderer from './MarkdownRenderer'
 import { CloseIcon, ExternalLinkIcon } from './icons'
@@ -104,6 +105,7 @@ function UpdateModalContent() {
 
   const hasUpdate = Boolean(latest && compareVersions(latest.version, __APP_VERSION__) > 0)
   const showClientUpdate = isTauri && hasUpdate
+  const hideRepoLinks = isUpstreamRepoLinksDisabled()
   // 没有版本列表时正文已显示加载中或失败详情，标题下只给简短状态，不重复
   const status = !releases.length
     ? !loading && (error || checkError)
@@ -138,7 +140,7 @@ function UpdateModalContent() {
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-3">
               <h3 className="text-base font-bold text-fg">版本更新</h3>
-              {isTauri && (
+              {isTauri && !hideRepoLinks && (
                 <button
                   type="button"
                   onClick={() => void openExternal(latest?.url ?? RELEASES_PAGE_URL)}
@@ -265,7 +267,7 @@ function UpdateModalContent() {
             >
               关闭
             </button>
-            {!isTauri && (
+            {!isTauri && !hideRepoLinks && (
               <button
                 type="button"
                 onClick={() => void openExternal(latest?.url ?? RELEASES_PAGE_URL)}
