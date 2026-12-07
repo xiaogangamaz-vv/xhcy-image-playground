@@ -4,6 +4,7 @@ import { isAgentTextModel, supportsResponsesApi } from '../domain/image/modelCat
 import { normalizeBatchPromptConcurrency } from '../lib/batchPrompts'
 import { normalizeStreamPartialImages } from '../lib/defaultApiUrl'
 import { normalizeFontMode } from '../lib/fonts'
+import { isReleaseCheckDisabled } from '../lib/xhcyWebBuild'
 import { isRecord } from '../lib/isRecord'
 import { isPresetConfigOnlyEnabled, isPresetProfile } from '../lib/presetRegistry'
 import { DEFAULT_PRIVACY_MODE_SHORTCUT, normalizeShortcutSetting } from '../lib/keyboardShortcut'
@@ -184,7 +185,7 @@ export function normalizeSettings(input: Partial<AppSettings> | unknown): AppSet
     allowPromptRewrite: typeof record.allowPromptRewrite === 'boolean' ? record.allowPromptRewrite : false,
     imagePromptHints: typeof record.imagePromptHints === 'boolean' ? record.imagePromptHints : true,
     taskCompletionNotification: typeof record.taskCompletionNotification === 'boolean' ? record.taskCompletionNotification : false,
-    autoCheckUpdate: typeof record.autoCheckUpdate === 'boolean' ? record.autoCheckUpdate : true,
+    autoCheckUpdate: isReleaseCheckDisabled() ? false : typeof record.autoCheckUpdate === 'boolean' ? record.autoCheckUpdate : true,
     writeLogFile: typeof record.writeLogFile === 'boolean' ? record.writeLogFile : true,
     enterSubmit: typeof record.enterSubmit === 'boolean' ? record.enterSubmit : false,
     privacyModeShortcut: normalizeShortcutSetting(record.privacyModeShortcut, DEFAULT_PRIVACY_MODE_SHORTCUT),

@@ -206,8 +206,14 @@ describe('GPT Image 2.6 requests', () => {
         inputImageDataUrls,
         markupDataUrl: 'data:image/png;base64,bWFya3Vw',
       })
-      const body = getFormBody(fetchMock)
-      expect(await (body.get('markup') as Blob).text()).toBe('markup')
+      if (model === 'gpt-image-2.5') {
+        const [url, init] = fetchMock.mock.calls[0]
+        expect(String(url)).toContain('/images/generations')
+        expect(JSON.parse(String((init as RequestInit).body)).image).toEqual(inputImageDataUrls)
+      } else {
+        const body = getFormBody(fetchMock)
+        expect(await (body.get('markup') as Blob).text()).toBe('markup')
+      }
       expect(inputImageDataUrls).toEqual(['data:image/png;base64,aW1hZ2U='])
     }
   })

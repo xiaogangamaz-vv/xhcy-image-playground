@@ -14,6 +14,8 @@ import { useColorMode } from './hooks/useColorMode'
 import { useCloseConfirm } from './hooks/useCloseConfirm'
 import { promptImportLink, useImportLinks } from './hooks/useImportLinks'
 import { useAutoUpdateCheck } from './hooks/useReleaseUpdates'
+import { syncPublicImageCatalog } from './lib/publicImageCatalogSync'
+import { isPublicImageCatalogEnabled, isStartupCloudSyncDisabled } from './lib/xhcyWebBuild'
 import { useSaveLocationPrompt } from './hooks/useSaveLocationPrompt'
 import { usePrivacyModeShortcut } from './hooks/usePrivacyMode'
 import Header from './components/Header'
@@ -29,6 +31,7 @@ import ConfirmDialog from './components/ConfirmDialog'
 import DataProgressDialog from './components/DataProgressDialog'
 import Toast from './components/Toast'
 import DbBlockedNotice from './components/DbBlockedNotice'
+import PublicImageCatalogNotice from './components/PublicImageCatalogNotice'
 import MaskEditorModal from './components/MaskEditorModal'
 import SketchBoardModal from './components/SketchBoardModal'
 import TitleBar from './components/TitleBar'
@@ -199,11 +202,13 @@ export default function App() {
         }
       }
     })
-      .then(() => {
+      .then(async () => {
+        if (isPublicImageCatalogEnabled()) await syncPublicImageCatalog()
         if (importParams) {
           promptImportLink(importParams, true)
           return
         }
+        if (isStartupCloudSyncDisabled()) return
         const state = useStore.getState()
         if (
           state.syncConfig.enabled
@@ -271,6 +276,7 @@ export default function App() {
       {createPortal(<>
         <Toast />
         <DbBlockedNotice />
+        <PublicImageCatalogNotice />
         {TITLEBAR_HEIGHT > 0 && <TitleBar />}
       </>, document.body)}
     </>

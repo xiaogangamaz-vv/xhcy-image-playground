@@ -3,7 +3,7 @@ import { DEFAULT_STREAM_PARTIAL_IMAGES, type ApiProfile, type ImageApiResponse, 
 import { dataUrlToBlob, imageDataUrlToPngBlob, maskDataUrlToPngBlob } from '../lib/canvasImage'
 import { buildProfileApiUrl, readClientDevProxyConfig, shouldUseApiProxy } from '../lib/devProxy'
 import {
-  pickActualParams, isVectorOrAnimatedFormat, getByPath,
+  pickActualParams, isVectorOrAnimatedFormat, getByPath, imageReferenceRoute,
   type resolveImageSpec,
 } from '../domain/image'
 import {
@@ -297,7 +297,7 @@ async function callImagesApiSingle(opts: CallApiOptions, profile: ApiProfile, ou
   const prompt = profile.codexCli && !opts.settings.allowPromptRewrite
     ? `${PROMPT_REWRITE_GUARD_PREFIX}\n${opts.prompt}`
     : opts.prompt
-  const isEdit = inputImageDataUrls.length > 0
+  const isEdit = inputImageDataUrls.length > 0 && imageReferenceRoute(profile.model) === 'edits'
   const mime = MIME_MAP[params.output_format] || 'image/png'
   const proxyConfig = readClientDevProxyConfig()
   const useApiProxy = shouldUseApiProxy(profile.apiProxy, proxyConfig)
@@ -391,6 +391,10 @@ async function callImagesApiSingle(opts: CallApiOptions, profile: ApiProfile, ou
       if (profile.streamImages) {
         body.stream = true
         body.partial_images = getStreamPartialImages(profile)
+      }
+      if (inputImageDataUrls.length > 0) {
+        assertImageInputPayloadSize(inputImageDataUrls.reduce((sum, dataUrl) => sum + getDataUrlEncodedByteSize(dataUrl), 0))
+        body.image = inputImageDataUrls
       }
 
       response = await apiFetch(buildProfileApiUrl(profile, 'images/generations', proxyConfig, useApiProxy), {

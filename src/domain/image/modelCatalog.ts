@@ -78,7 +78,8 @@ export function getImageModelFamily(profile: Pick<ApiProfile, 'provider' | 'apiM
 
 function getImageModelFamilyById(id: string): ImageModelFamily {
   const model = id.trim().toLowerCase()
-  if (/(?:^|\/)(?:doubao-)?seedream[-_/ ]*v?5[._-]5(?:$|[-_/ ])/.test(model)) return 'seedream'
+  // v5.5、v5-flash、v5-pro 以及 layer-decomposition 都走 seedream 兼容体；5.50 这种多出来的数字不算
+  if (/(?:^|\/)(?:doubao-)?seedream[-_/ ]*v?5(?:[._-]5(?!\d)|[-_](?:flash|pro))(?:$|[-_/ ])/.test(model)) return 'seedream'
   if (/(?:^|\/)gemini-[^/]*image|(?:^|\/)(?:gemini-)?nano[-_]?banana/.test(model)) return 'gemini'
   if (/(?:^|\/)grok-[^/]*image|(?:^|\/)grok-imagine-\d/.test(model)) return 'grok'
   return null

@@ -32,6 +32,15 @@ export function getPresetProfile(id: string) {
   return presetProfiles.find((profile) => profile.id === id)
 }
 
+/** 只替换预置配置里的模型名单，地址和供应商保持构建时锁定的值 */
+export function updatePresetProfileModels(modelsById: Record<string, string>) {
+  presetProfiles = presetProfiles.map((profile) => (
+    Object.prototype.hasOwnProperty.call(modelsById, profile.id)
+      ? { ...profile, model: modelsById[profile.id] }
+      : profile
+  ))
+}
+
 export function getPresetProfileDescription(id: string) {
   return getPresetProfile(id)?.description
 }
