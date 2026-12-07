@@ -4,6 +4,7 @@ import type { ReleaseCache, ReleaseInfo } from '../lib/releaseUpdates'
 import { getReleasesApiUrl, isReleaseCacheFresh, RELEASE_CACHE_TTL_MS, mergeReleasePage, parseReleaseCache, parseReleasePage } from '../lib/releaseUpdates'
 import { readLocal, writeLocal } from '../lib/localRecord'
 import { apiFetch } from '../lib/platform'
+import { isReleaseCheckDisabled } from '../lib/xhcyWebBuild'
 
 const CACHE_KEY = 'release-cache-v1'
 const IGNORED_KEY = 'ignored-release-version'
@@ -43,6 +44,7 @@ let checking: Promise<ReleaseInfo | undefined> | null = null
 
 /** 获取最新的 Release 列表并返回最新版本；缓存在 ttl 内直接复用（默认一小时）。同时发起的检查共用一次请求 */
 export function checkForUpdates(ttl = RELEASE_CACHE_TTL_MS) {
+  if (isReleaseCheckDisabled()) return Promise.resolve(undefined)
   checking ??= (async () => {
     const cache = parseReleaseCache(readLocal(CACHE_KEY))
     if (isReleaseCacheFresh(cache, Date.now(), ttl)) {
@@ -70,6 +72,7 @@ let loadingMore: Promise<void> | null = null
 
 /** 加载下一页更早的版本，并写回缓存；某页过滤后没有新增版本时继续加载，直到有新增或没有更多 */
 export function loadOlderReleases() {
+  if (isReleaseCheckDisabled()) return Promise.resolve()
   loadingMore ??= (async () => {
     // 追加的页沿用第一页的获取时间，缓存整体按第一页过期
     const fetchedAt = parseReleaseCache(readLocal(CACHE_KEY))?.fetchedAt ?? Date.now()
@@ -102,7 +105,7 @@ let autoChecked = false
 /** 启动时检查一次更新（开发模式下 StrictMode 会执行两次 effect，用模块级标记保证只检查一次） */
 export function useAutoUpdateCheck(enabled: boolean) {
   useEffect(() => {
-    if (!enabled || autoChecked) return
+    if (!enabled || autoChecked || isReleaseCheckDisabled()) return
     autoChecked = true
     checkForUpdates().catch((err) => console.warn('检查更新失败：', err))
   }, [enabled])

@@ -1,5 +1,6 @@
 export * from './parameterSchema'
 export * from './modelCatalog'
+export * from './refRouting'
 export * from './capabilityRules'
 export * from './customCapabilities'
 export * from './resolveImageSpec'

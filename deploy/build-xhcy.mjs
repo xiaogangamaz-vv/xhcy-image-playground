@@ -18,6 +18,11 @@ const env = {
   VITE_DEFAULT_API_URL: embedded,
   VITE_SHOW_PRESET_CONFIG_ONLY: 'true',
   VITE_LOCK_PRESET_CONFIG_PARAMS: 'true',
+  // 只锁定接口地址。模型名单在页面里向同源 /api/public-image-models 要，不打进包。
+  VITE_SYNC_PUBLIC_IMAGE_CATALOG: 'true',
+  VITE_DISABLE_RELEASE_CHECK: 'true',
+  VITE_DISABLE_STARTUP_CLOUD_SYNC: 'true',
+  VITE_BUILTIN_FONT_SOURCE: 'local',
 }
 
 const result = spawnSync('npm', ['run', 'build'], { cwd: root, env, stdio: 'inherit', shell: process.platform === 'win32' })

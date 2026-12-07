@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { checkForUpdates, setUpdateModalOpen, useReleaseUpdates } from '../../hooks/useReleaseUpdates'
 import { useTooltip } from '../../hooks/useTooltip'
 import { compareVersions, LICENSE_URL, MANUAL_CHECK_MIN_INTERVAL_MS } from '../../lib/releaseUpdates'
+import { isReleaseCheckDisabled } from '../../lib/xhcyWebBuild'
 import { useStore } from '../../store'
 import { ChevronRightIcon, ExternalLinkIcon, GithubIcon, HeartIcon, HistoryIcon, RefreshIcon } from '../icons'
 import ViewportTooltip from '../ViewportTooltip'
@@ -166,7 +167,13 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
       </div>
 
       <AboutCard icon={<RefreshIcon className="h-4 w-4" />} title="版本与更新">
-        {hasUpdate && !checking ? (
+        {isReleaseCheckDisabled() ? (
+          <AboutRow
+            icon={<RefreshIcon className="h-4 w-4" />}
+            title={`当前版本 v${__APP_VERSION__}`}
+            disabled
+          />
+        ) : hasUpdate && !checking ? (
           <AboutRow
             highlight
             icon={<RefreshIcon className="h-4 w-4" />}
@@ -190,12 +197,14 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
             right={checkStatus}
           />
         )}
-        <AboutRow
-          icon={<HistoryIcon className="h-4 w-4" />}
-          title="更新日志"
-          onClick={() => setUpdateModalOpen(true)}
-          right={CHEVRON}
-        />
+        {!isReleaseCheckDisabled() && (
+          <AboutRow
+            icon={<HistoryIcon className="h-4 w-4" />}
+            title="更新日志"
+            onClick={() => setUpdateModalOpen(true)}
+            right={CHEVRON}
+          />
+        )}
       </AboutCard>
 
       <AboutCard icon={<HeartIcon className="h-4 w-4" />} title="支持与反馈">

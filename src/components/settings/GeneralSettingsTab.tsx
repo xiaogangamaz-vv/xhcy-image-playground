@@ -4,6 +4,7 @@ import { markSaveLocationAsked } from '../../hooks/useSaveLocationPrompt'
 import { requestBrowserNotificationPermission, type BrowserNotificationPermissionResult } from '../../lib/browserNotification'
 import { DEFAULT_PRIVACY_MODE_SHORTCUT } from '../../lib/keyboardShortcut'
 import { isTauri } from '../../lib/platform'
+import { isReleaseCheckDisabled } from '../../lib/xhcyWebBuild'
 import { getDefaultSaveDir, openDefaultSaveDir } from '../../lib/saveFile'
 import { openTauriLogDir } from '../../lib/tauriLog'
 import { useStore } from '../../store'
@@ -377,20 +378,22 @@ export default function GeneralSettingsTab({
         />
       </section>
       {isTauri && <ProxySettingsSection />}
-      <section className="space-y-4">
-        <h4 className="text-sm font-bold text-fg">更新</h4>
-        <SettingRow
-          label="自动检查更新"
-          control={(
-            <Switch
-              checked={draft.autoCheckUpdate}
-              onChange={(checked) => commitSettings({ ...draft, autoCheckUpdate: checked })}
-              label="自动检查更新"
-            />
-          )}
-          description="开启后，启动时会从 GitHub 获取版本信息，有新版本时在左上角显示 NEW 提示。关闭后可在“关于”中手动检查更新。"
-        />
-      </section>
+      {!isReleaseCheckDisabled() && (
+        <section className="space-y-4">
+          <h4 className="text-sm font-bold text-fg">更新</h4>
+          <SettingRow
+            label="自动检查更新"
+            control={(
+              <Switch
+                checked={draft.autoCheckUpdate}
+                onChange={(checked) => commitSettings({ ...draft, autoCheckUpdate: checked })}
+                label="自动检查更新"
+              />
+            )}
+            description="开启后，启动时会从 GitHub 获取版本信息，有新版本时在左上角显示 NEW 提示。关闭后可在“关于”中手动检查更新。"
+          />
+        </section>
+      )}
       {isTauri && (
         <section className="space-y-4">
           <h4 className="text-sm font-bold text-fg">诊断</h4>

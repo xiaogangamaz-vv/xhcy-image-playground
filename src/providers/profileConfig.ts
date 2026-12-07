@@ -8,6 +8,7 @@ import { isImportableConfigUrl } from '../lib/importableConfigUrl'
 import { isRecord } from '../lib/isRecord'
 import { isTauri } from '../lib/platform'
 import { isPresetConfigOnlyEnabled, isPresetProfile } from '../lib/presetRegistry'
+import { isPublicImageCatalogProfile } from '../lib/xhcyWebBuild'
 import { readRuntimeEnv } from '../lib/runtimeEnv'
 import { getCustomProviderIds, remapStoredProviderIds, normalizeCustomProviderDefinitions, SUB2API_PROVIDER } from './customProviderSchema'
 import { BUILT_IN_PROVIDER_IDS, DEFAULT_FAL_BASE_URL, getNativeImageProvider, getProfileOptions, NATIVE_IMAGE_PROVIDERS } from './providerOptions'
@@ -311,7 +312,7 @@ export function normalizeApiProfile(
     provider,
     baseUrl: provider === 'fal' ? rawBaseUrl.trim().replace(/\/+$/, '') : rawBaseUrl,
     apiKey: typeof record.apiKey === 'string' ? record.apiKey : '',
-    model: (typeof record.model === 'string' && normalizeModelList(record.model)) || defaults.model,
+    model: (typeof record.model === 'string' && normalizeModelList(record.model)) || (isPublicImageCatalogProfile(record.id) ? '' : defaults.model),
     selectedModel: typeof record.selectedModel === 'string' && record.selectedModel.trim() ? record.selectedModel.trim() : undefined,
     showInModelList: record.showInModelList === true ? true : undefined,
     imageGenerationModel: typeof record.imageGenerationModel === 'string'

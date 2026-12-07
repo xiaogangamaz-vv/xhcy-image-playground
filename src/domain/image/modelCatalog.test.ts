@@ -178,6 +178,9 @@ describe('Seedream 5.5', () => {
     ['bytedance', 'doubao-seedream-5-5'],
     ['openai', 'Doubao-Seedream-5.5-preview'],
     ['fal', 'fal-ai/bytedance/seedream/v5.5/edit'],
+    ['openai', 'seedream-v5-flash'],
+    ['new-api', 'seedream-v5-pro/layer-decomposition'],
+    ['openai', 'seedream-v5.5'],
   ])('解析 %s 的模型字段和尺寸策略', (provider, model) => {
     const api = profile(provider, model)
     const spec = resolveModelSpec(api)

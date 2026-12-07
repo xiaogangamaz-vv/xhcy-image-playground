@@ -1,1 +1,32 @@
-{"profiles":[{"baseUrl":"https://ai.xhcyai.org","description":"ai.xhcyai.org 平台生图接口。在「设置」中填入你在 ai.xhcyai.org 创建的 API Key 即可使用，令牌需包含图像模型权限。","id":"xhcy-gpt-image","isDefault":true,"model":"gpt-image-2.5, gpt-image-2.6-flare, gpt-image-2.6-sunburst","name":"星火 · GPT Image","provider":"openai"},{"baseUrl":"https://ai.xhcyai.org","id":"xhcy-gemini-image","model":"nano-banana-2, nano-banana-pro, gemini-nano-banana-2.1, gemini-2.5-flash-image","name":"星火 · Gemini 图像","provider":"openai"},{"baseUrl":"https://ai.xhcyai.org","id":"xhcy-seedream","model":"seedream-v5.5","name":"星火 · Seedream","provider":"new-api"}]}
+{
+  "profiles": [
+    {
+      "baseUrl": "https://ai.xhcyai.org",
+      "description": "接口地址已锁定为 ai.xhcyai.org。在「设置」中填入平台令牌即可使用。模型列表在打开或刷新页面时从公开图像目录同步。",
+      "id": "xhcy-gpt-image",
+      "isDefault": true,
+      "model": "",
+      "name": "星火 · GPT Image",
+      "provider": "openai",
+      "showInModelList": true
+    },
+    {
+      "baseUrl": "https://ai.xhcyai.org",
+      "description": "Gemini 与 nano-banana 图像模型。名单来自公开图像目录，未上架的模型不会出现。",
+      "id": "xhcy-gemini-image",
+      "model": "",
+      "name": "星火 · Gemini 图像",
+      "provider": "openai",
+      "showInModelList": true
+    },
+    {
+      "baseUrl": "https://ai.xhcyai.org",
+      "description": "Seedream 图像模型，走兼容接口的 generations。",
+      "id": "xhcy-seedream",
+      "model": "",
+      "name": "星火 · Seedream",
+      "provider": "new-api",
+      "showInModelList": true
+    }
+  ]
+}
