@@ -5,6 +5,7 @@ import { useDialogLayer } from '../hooks/useDialogLayer'
 import { useSettingsDataTransfer } from '../lib/dataProgress'
 import { isApiProxyAvailable, isApiProxyLocked, readClientDevProxyConfig } from '../lib/devProxy'
 import { isTauri } from '../lib/platform'
+import { isSponsorAndLicensesDisabled } from '../lib/xhcyWebBuild'
 import { isPresetProfileLocked } from '../lib/presetConfig'
 import { isProfileApiProxyEligible, isSameModelListConnection, prepareSettingsForCommit } from '../lib/settingsActions'
 import { splitModelList } from '../providers/profileConfig'
@@ -362,7 +363,7 @@ export default function SettingsModal() {
         />
       )}
 
-      {showFontLicenses && (
+      {showFontLicenses && !isSponsorAndLicensesDisabled() && (
         <FontLicensesModal
           onClose={() => setShowFontLicenses(false)}
         />

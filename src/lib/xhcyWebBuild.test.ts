@@ -53,3 +53,25 @@ describe('星火网页构建的上游仓库入口', () => {
     expect(isUpstreamRepoLinksDisabled()).toBe(false)
   })
 })
+
+describe('星火网页构建的赞助和第三方许可', () => {
+  it('未设置时仍显示', async () => {
+    vi.resetModules()
+    const { isSponsorAndLicensesDisabled } = await import('./xhcyWebBuild')
+    expect(isSponsorAndLicensesDisabled()).toBe(false)
+  })
+
+  it('关闭后隐藏', async () => {
+    vi.stubEnv('VITE_DISABLE_SPONSOR_AND_LICENSES', ' true ')
+    vi.resetModules()
+    const { isSponsorAndLicensesDisabled } = await import('./xhcyWebBuild')
+    expect(isSponsorAndLicensesDisabled()).toBe(true)
+  })
+
+  it('其他取值不关闭', async () => {
+    vi.stubEnv('VITE_DISABLE_SPONSOR_AND_LICENSES', '1')
+    vi.resetModules()
+    const { isSponsorAndLicensesDisabled } = await import('./xhcyWebBuild')
+    expect(isSponsorAndLicensesDisabled()).toBe(false)
+  })
+})

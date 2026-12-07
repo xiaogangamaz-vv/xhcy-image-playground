@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { checkForUpdates, setUpdateModalOpen, useReleaseUpdates } from '../../hooks/useReleaseUpdates'
 import { useTooltip } from '../../hooks/useTooltip'
 import { compareVersions, LICENSE_URL, MANUAL_CHECK_MIN_INTERVAL_MS } from '../../lib/releaseUpdates'
-import { isReleaseCheckDisabled, isUpstreamRepoLinksDisabled } from '../../lib/xhcyWebBuild'
+import { isReleaseCheckDisabled, isSponsorAndLicensesDisabled, isUpstreamRepoLinksDisabled } from '../../lib/xhcyWebBuild'
 import { useStore } from '../../store'
 import { ChevronRightIcon, ExternalLinkIcon, GithubIcon, HeartIcon, HistoryIcon, RefreshIcon } from '../icons'
 import ViewportTooltip from '../ViewportTooltip'
@@ -86,6 +86,7 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
 
   const hasUpdate = Boolean(latest && compareVersions(latest.version, __APP_VERSION__) > 0)
   const hideRepoLinks = isUpstreamRepoLinksDisabled()
+  const hideSponsorAndLicenses = isSponsorAndLicensesDisabled()
   const checkStatus = checking ? (
     <span className="shrink-0 text-xs text-fg-muted">正在检查…</span>
   ) : checkError ? (
@@ -214,53 +215,61 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
         )}
       </AboutCard>
 
-      <AboutCard icon={<HeartIcon className="h-4 w-4" />} title="支持与反馈">
-        {!hideRepoLinks && (
-          <AboutRow
-            icon={(
-              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
-              </svg>
-            )}
-            title="反馈问题"
-            href="https://github.com/CookSleep/gpt_image_playground/issues"
-            right={EXTERNAL}
-          />
-        )}
-        <AboutRow
-          icon={<HeartIcon className="h-4 w-4" />}
-          title="赞助作者"
-          href="https://www.ifdian.net/a/cooksleep"
-          right={EXTERNAL}
-        />
-      </AboutCard>
-
-      <div className="divide-y divide-line overflow-hidden rounded-2xl border border-transparent bg-fill">
-        {!hideRepoLinks && (
-          <AboutRow
-            icon={(
-              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
-              </svg>
-            )}
-            title="开源协议"
-            subtitle="本软件以 MIT 协议开源"
-            href={LICENSE_URL}
-            right={EXTERNAL}
-          />
-        )}
-        <AboutRow
-          icon={(
-            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
+      {(!hideRepoLinks || !hideSponsorAndLicenses) && (
+        <AboutCard icon={<HeartIcon className="h-4 w-4" />} title="支持与反馈">
+          {!hideRepoLinks && (
+            <AboutRow
+              icon={(
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                </svg>
+              )}
+              title="反馈问题"
+              href="https://github.com/CookSleep/gpt_image_playground/issues"
+              right={EXTERNAL}
+            />
           )}
-          title="第三方许可"
-          subtitle="本软件使用的字体与依赖库的许可"
-          onClick={onOpenFontLicenses}
-          right={CHEVRON}
-        />
-      </div>
+          {!hideSponsorAndLicenses && (
+            <AboutRow
+              icon={<HeartIcon className="h-4 w-4" />}
+              title="赞助作者"
+              href="https://www.ifdian.net/a/cooksleep"
+              right={EXTERNAL}
+            />
+          )}
+        </AboutCard>
+      )}
+
+      {(!hideRepoLinks || !hideSponsorAndLicenses) && (
+        <div className="divide-y divide-line overflow-hidden rounded-2xl border border-transparent bg-fill">
+          {!hideRepoLinks && (
+            <AboutRow
+              icon={(
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
+                </svg>
+              )}
+              title="开源协议"
+              subtitle="本软件以 MIT 协议开源"
+              href={LICENSE_URL}
+              right={EXTERNAL}
+            />
+          )}
+          {!hideSponsorAndLicenses && (
+            <AboutRow
+              icon={(
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              )}
+              title="第三方许可"
+              subtitle="本软件使用的字体与依赖库的许可"
+              onClick={onOpenFontLicenses}
+              right={CHEVRON}
+            />
+          )}
+        </div>
+      )}
     </div>
   )
 }

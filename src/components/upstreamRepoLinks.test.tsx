@@ -87,8 +87,9 @@ describe('指向上游仓库的入口', () => {
     expect(licenseRow?.getAttribute('href')).toBeNull()
   })
 
-  it('星火网页构建的关于页不留下游仓库入口，第三方许可和赞助仍在', () => {
+  it('星火网页构建的关于页不留下游仓库、赞助和第三方许可入口', () => {
     vi.stubEnv('VITE_DISABLE_UPSTREAM_REPO_LINKS', 'true')
+    vi.stubEnv('VITE_DISABLE_SPONSOR_AND_LICENSES', 'true')
     const openLicenses = vi.fn()
     render(<AboutSettingsTab onOpenFontLicenses={openLicenses} />)
     expect(upstreamHrefs()).toEqual([])
@@ -96,16 +97,26 @@ describe('指向上游仓库的入口', () => {
     expect(container.textContent).not.toContain('GitHub 仓库')
     expect(container.textContent).not.toContain('反馈问题')
     expect(container.textContent).not.toContain('开源协议')
+    expect(container.textContent).not.toContain('赞助作者')
+    expect(container.textContent).not.toContain('第三方许可')
+    expect(container.textContent).not.toContain('支持与反馈')
+    expect(container.querySelector(`a[href="${SPONSOR_URL}"]`)).toBeNull()
     expect(container.textContent).toContain('GPT Image Playground')
     expect(container.textContent).toContain('@CookSleep')
     expect(container.querySelector('h4 a')).toBeNull()
     const author = [...container.querySelectorAll('p')].find((el) => el.textContent === '@CookSleep')
     expect(author?.querySelector('a')).toBeNull()
-    expect(container.querySelector(`a[href="${SPONSOR_URL}"]`)?.textContent).toContain('赞助作者')
-    const licenseRow = [...container.querySelectorAll('button')].find((el) => el.textContent?.includes('第三方许可'))
-    expect(licenseRow).toBeDefined()
-    act(() => licenseRow?.click())
-    expect(openLicenses).toHaveBeenCalledOnce()
+    expect(openLicenses).not.toHaveBeenCalled()
+  })
+
+  it('只关闭赞助和第三方许可时，关于页仍保留反馈和开源协议', () => {
+    vi.stubEnv('VITE_DISABLE_SPONSOR_AND_LICENSES', 'true')
+    render(<AboutSettingsTab onOpenFontLicenses={() => {}} />)
+    expect(container.textContent).not.toContain('赞助作者')
+    expect(container.textContent).not.toContain('第三方许可')
+    expect(container.querySelector(`a[href="${SPONSOR_URL}"]`)).toBeNull()
+    expect(container.querySelector(`a[href="${ISSUES_URL}"]`)?.textContent).toContain('反馈问题')
+    expect(container.querySelector(`a[href="${LICENSE_URL}"]`)?.textContent).toContain('开源协议')
   })
 
   it('未关闭时，操作指南底部仍链到上游仓库', () => {
@@ -133,14 +144,40 @@ describe('指向上游仓库的入口', () => {
     expect(document.body.querySelector(`a[href="${SPONSOR_URL}"]`)?.textContent).toContain('赞助作者')
   })
 
-  it('星火网页构建的感谢弹窗只保留赞助，不保留反馈问题', () => {
+  it('只关闭仓库入口时，感谢弹窗仍保留赞助作者', () => {
     vi.stubEnv('VITE_DISABLE_UPSTREAM_REPO_LINKS', 'true')
     useStore.setState({ supportPromptOpen: true })
     render(<SupportPromptModal />)
     expect(upstreamHrefs()).toEqual([])
     expect(document.body.textContent).not.toContain('反馈问题')
     expect(document.body.querySelector(`a[href="${SPONSOR_URL}"]`)?.textContent).toContain('赞助作者')
+    expect(document.body.textContent).toContain('欢迎赞助作者。')
     expect(document.body.textContent).toContain('感谢使用')
+  })
+
+  it('只关闭赞助时，感谢弹窗仍保留反馈问题', () => {
+    vi.stubEnv('VITE_DISABLE_SPONSOR_AND_LICENSES', 'true')
+    useStore.setState({ supportPromptOpen: true })
+    render(<SupportPromptModal />)
+    expect(document.body.querySelector(`a[href="${SPONSOR_URL}"]`)).toBeNull()
+    expect(document.body.textContent).not.toContain('赞助作者')
+    expect(document.body.querySelector(`a[href="${ISSUES_URL}"]`)?.textContent).toContain('反馈问题')
+    expect(document.body.textContent).toContain('欢迎反馈分享你的建议。')
+    expect(useStore.getState().supportPromptOpen).toBe(true)
+  })
+
+  it('星火网页构建不弹出没有操作的感谢弹窗', () => {
+    vi.stubEnv('VITE_DISABLE_UPSTREAM_REPO_LINKS', 'true')
+    vi.stubEnv('VITE_DISABLE_SPONSOR_AND_LICENSES', 'true')
+    useStore.setState({ supportPromptOpen: true, supportPromptDismissed: false })
+    render(<SupportPromptModal />)
+    expect(document.body.textContent).not.toContain('感谢使用')
+    expect(document.body.textContent).not.toContain('赞助作者')
+    expect(document.body.textContent).not.toContain('反馈问题')
+    expect(document.body.querySelector(`a[href="${SPONSOR_URL}"]`)).toBeNull()
+    expect(document.body.querySelector(`a[href="${ISSUES_URL}"]`)).toBeNull()
+    expect(useStore.getState().supportPromptOpen).toBe(false)
+    expect(useStore.getState().supportPromptDismissed).toBe(true)
   })
 
   it('未关闭时，更新弹窗仍可前往 GitHub', () => {
