@@ -22,6 +22,7 @@ interface ImportMetaEnv {
   readonly VITE_DISABLE_UPSTREAM_TITLE_LINK?: string
   readonly VITE_DISABLE_UPSTREAM_REPO_LINKS?: string
   readonly VITE_DISABLE_SPONSOR_AND_LICENSES?: string
+  readonly VITE_DISABLE_ABOUT_ATTRIBUTION?: string
 }
 
 interface ImportMeta {
