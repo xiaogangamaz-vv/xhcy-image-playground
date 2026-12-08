@@ -82,6 +82,9 @@ describe('指向上游仓库的入口', () => {
     expect(container.textContent).toContain('本软件以 MIT 协议开源')
     expect(container.querySelector(`a[href="${SPONSOR_URL}"]`)?.textContent).toContain('赞助作者')
     expect(container.textContent).toContain('第三方许可')
+    expect(container.textContent).toContain('GPT Image Playground')
+    expect(container.textContent).toContain('@CookSleep')
+    expect(container.textContent).toContain('本项目的成长离不开每一位用户的使用、反馈、贡献与支持，感谢一路有你。')
     const licenseRow = [...container.querySelectorAll('button')].find((el) => el.textContent?.includes('第三方许可'))
     expect(licenseRow).toBeDefined()
     expect(licenseRow?.getAttribute('href')).toBeNull()
@@ -107,6 +110,32 @@ describe('指向上游仓库的入口', () => {
     const author = [...container.querySelectorAll('p')].find((el) => el.textContent === '@CookSleep')
     expect(author?.querySelector('a')).toBeNull()
     expect(openLicenses).not.toHaveBeenCalled()
+  })
+
+  it('星火网页构建不显示关于页的署名卡片，版本信息仍在', () => {
+    vi.stubEnv('VITE_DISABLE_UPSTREAM_REPO_LINKS', 'true')
+    vi.stubEnv('VITE_DISABLE_SPONSOR_AND_LICENSES', 'true')
+    vi.stubEnv('VITE_DISABLE_ABOUT_ATTRIBUTION', 'true')
+    render(<AboutSettingsTab onOpenFontLicenses={() => {}} />)
+    expect(container.textContent).not.toContain('GPT Image Playground')
+    expect(container.textContent).not.toContain('@CookSleep')
+    expect(container.textContent).not.toContain('感谢一路有你')
+    expect(container.textContent).not.toContain('赞助作者')
+    expect(container.textContent).not.toContain('第三方许可')
+    expect(container.textContent).toContain('版本与更新')
+    expect(container.textContent).toContain('当前版本')
+  })
+
+  it('只关闭署名时，关于页仍保留反馈、协议和赞助', () => {
+    vi.stubEnv('VITE_DISABLE_ABOUT_ATTRIBUTION', 'true')
+    render(<AboutSettingsTab onOpenFontLicenses={() => {}} />)
+    expect(container.textContent).not.toContain('GPT Image Playground')
+    expect(container.textContent).not.toContain('@CookSleep')
+    expect(container.textContent).not.toContain('感谢一路有你')
+    expect(container.querySelector('a[aria-label="GitHub 仓库"]')).toBeNull()
+    expect(container.querySelector(`a[href="${ISSUES_URL}"]`)?.textContent).toContain('反馈问题')
+    expect(container.querySelector(`a[href="${LICENSE_URL}"]`)?.textContent).toContain('开源协议')
+    expect(container.textContent).toContain('赞助作者')
   })
 
   it('只关闭赞助和第三方许可时，关于页仍保留反馈和开源协议', () => {

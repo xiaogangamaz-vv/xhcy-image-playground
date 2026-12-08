@@ -29,6 +29,8 @@ const env = {
   VITE_DISABLE_UPSTREAM_REPO_LINKS: 'true',
   // 不显示第三方许可，也不显示爱发电赞助入口
   VITE_DISABLE_SPONSOR_AND_LICENSES: 'true',
+  // 不显示关于页顶部的项目名、作者和感谢文案
+  VITE_DISABLE_ABOUT_ATTRIBUTION: 'true',
   VITE_BUILTIN_FONT_SOURCE: 'local',
 }
 

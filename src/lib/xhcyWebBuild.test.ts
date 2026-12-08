@@ -75,3 +75,25 @@ describe('星火网页构建的赞助和第三方许可', () => {
     expect(isSponsorAndLicensesDisabled()).toBe(false)
   })
 })
+
+describe('星火网页构建的关于页署名', () => {
+  it('未设置时仍显示', async () => {
+    vi.resetModules()
+    const { isAboutAttributionDisabled } = await import('./xhcyWebBuild')
+    expect(isAboutAttributionDisabled()).toBe(false)
+  })
+
+  it('关闭后隐藏', async () => {
+    vi.stubEnv('VITE_DISABLE_ABOUT_ATTRIBUTION', ' true ')
+    vi.resetModules()
+    const { isAboutAttributionDisabled } = await import('./xhcyWebBuild')
+    expect(isAboutAttributionDisabled()).toBe(true)
+  })
+
+  it('其他取值不关闭', async () => {
+    vi.stubEnv('VITE_DISABLE_ABOUT_ATTRIBUTION', '1')
+    vi.resetModules()
+    const { isAboutAttributionDisabled } = await import('./xhcyWebBuild')
+    expect(isAboutAttributionDisabled()).toBe(false)
+  })
+})

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { checkForUpdates, setUpdateModalOpen, useReleaseUpdates } from '../../hooks/useReleaseUpdates'
 import { useTooltip } from '../../hooks/useTooltip'
 import { compareVersions, LICENSE_URL, MANUAL_CHECK_MIN_INTERVAL_MS } from '../../lib/releaseUpdates'
-import { isReleaseCheckDisabled, isSponsorAndLicensesDisabled, isUpstreamRepoLinksDisabled } from '../../lib/xhcyWebBuild'
+import { isAboutAttributionDisabled, isReleaseCheckDisabled, isSponsorAndLicensesDisabled, isUpstreamRepoLinksDisabled } from '../../lib/xhcyWebBuild'
 import { useStore } from '../../store'
 import { ChevronRightIcon, ExternalLinkIcon, GithubIcon, HeartIcon, HistoryIcon, RefreshIcon } from '../icons'
 import ViewportTooltip from '../ViewportTooltip'
@@ -87,6 +87,7 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
   const hasUpdate = Boolean(latest && compareVersions(latest.version, __APP_VERSION__) > 0)
   const hideRepoLinks = isUpstreamRepoLinksDisabled()
   const hideSponsorAndLicenses = isSponsorAndLicensesDisabled()
+  const hideAboutAttribution = isAboutAttributionDisabled()
   const checkStatus = checking ? (
     <span className="shrink-0 text-xs text-fg-muted">正在检查…</span>
   ) : checkError ? (
@@ -125,6 +126,7 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
 
         > 本站点基于开源项目 [GPT Image Playground](https://github.com/CookSleep/gpt_image_playground) ([MIT](https://github.com/CookSleep/gpt_image_playground/blob/main/LICENSE)) 修改。
       */}
+      {!hideAboutAttribution && (
       <div className="flex items-center gap-4 rounded-2xl border border-transparent bg-fill p-4">
         <div className="min-w-0 flex-1">
           <h4 className="text-base font-bold text-fg">
@@ -173,6 +175,7 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
           </span>
         )}
       </div>
+      )}
 
       <AboutCard icon={<RefreshIcon className="h-4 w-4" />} title="版本与更新">
         {isReleaseCheckDisabled() ? (
